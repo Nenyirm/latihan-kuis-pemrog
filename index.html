@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programming Practice — Laprak 01</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#202638;--muted:#697386;--accent:#6657d9;--accent2:#eeeaff;--green:#16865b;--red:#c54855;--line:#e5e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 56px}.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 8px 30px #26345b0a}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.12;margin:8px 0 12px}h2{font-size:24px;margin:0 0 10px}p{color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.pill{background:var(--accent2);color:var(--accent);padding:6px 11px;border-radius:99px;font-size:13px;font-weight:700}
+button{border:0;border-radius:13px;padding:13px 18px;font-weight:750;font-size:15px;cursor:pointer}
+.primary{background:var(--accent);color:#fff}.secondary{background:#f0effb;color:var(--accent)}.ghost{background:#f2f4f8;color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}.top{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;margin-bottom:10px}
+.track{height:8px;background:#eceef4;border-radius:20px;overflow:hidden;margin-bottom:22px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.question{font-size:20px;font-weight:750;margin:10px 0 18px}.code{background:#171b2a;color:#f1f3fb;padding:16px;border-radius:14px;overflow:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:12px 0}
+.options{display:grid;gap:10px}.option{display:flex;align-items:flex-start;text-align:left;gap:12px;background:#fff;border:1.5px solid var(--line);color:var(--ink);width:100%;font-weight:550}.option .letter{width:28px;height:28px;flex:none;border-radius:9px;background:#f0eff7;color:var(--accent);display:grid;place-items:center;font-weight:800}.option.selected{border-color:var(--accent);background:#f8f7ff}.option.correct{border-color:var(--green);background:#f0faf5}.option.wrong{border-color:var(--red);background:#fff5f5}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px}.hide{display:none!important}.result{text-align:center}.score{font-size:58px;line-height:1.1;font-weight:850;color:var(--accent);margin:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:#f7f8fc;padding:14px;border-radius:14px}.stat strong{display:block;font-size:24px}.review{border-top:1px solid var(--line);padding:18px 0}.tag{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px}.tag.good{color:var(--green);background:#e9f7f0}.tag.bad{color:var(--red);background:#fff0f1}.explain{background:#f7f8fc;border-radius:13px;padding:14px;margin-top:12px}.small{font-size:13px;color:var(--muted)}.footer{text-align:center;margin-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:520px){.card{padding:19px}.stats{grid-template-columns:1fr 1fr}.question{font-size:18px}}
+</style>
+</head>
+<body><main>
+<div class="brand">Programming Practice · Laprak 01</div>
+<section id="intro" class="card">
+<h1>Dasar Pemrograman, Git/GitHub & Modular Programming</h1>
+<p>Latihan ringan untuk mengingat kembali materi praktikum. Kerjakan mandiri, baca setiap soal dengan teliti, lalu pelajari pembahasannya setelah selesai.</p>
+<div class="pills"><span class="pill">20 soal</span><span class="pill">Pilihan ganda</span><span class="pill">Skor otomatis</span><span class="pill">Ulangi soal salah</span></div>
+<p><b>Petunjuk:</b> Pilih satu jawaban paling tepat pada setiap soal. Skor akan muncul setelah soal terakhir. Pembahasan semua soal dapat dibaca setelah latihan selesai.</p>
+<button class="primary" onclick="startQuiz()">Mulai latihan →</button>
+</section>
+<section id="quiz" class="card hide">
+<div class="top"><span id="counter">Soal 1 dari 20</span><span id="topic"></span></div>
+<div class="track"><div id="progress" class="bar"></div></div>
+<div id="qtext" class="question"></div><pre id="qcode" class="code hide"></pre>
+<div id="options" class="options"></div>
+<div class="actions"><button class="ghost" id="prev" onclick="move(-1)">← Sebelumnya</button><button class="primary" id="next" onclick="move(1)" disabled>Berikutnya →</button></div>
+</section>
+<section id="result" class="card hide">
+<div class="result"><div class="brand">Hasil latihan</div><h2 id="resultTitle">Latihan selesai!</h2><div id="score" class="score">0/100</div><p id="message"></p></div>
+<div class="stats"><div class="stat"><strong id="correctCount">0</strong><span class="small">Benar</span></div><div class="stat"><strong id="wrongCount">0</strong><span class="small">Salah</span></div><div class="stat"><strong id="totalCount">20</strong><span class="small">Total soal</span></div></div>
+<div class="actions"><button class="secondary" onclick="retryWrong()" id="retryBtn">Ulangi soal salah</button><button class="primary" onclick="showReview()">Lihat pembahasan →</button></div>
+</section>
+<section id="review" class="card hide"><h2>Pembahasan semua soal</h2><p>Perhatikan alasan jawaban benar. Untuk jawaban yang salah, bandingkan pilihanmu dengan jawaban yang tepat.</p><div id="reviewList"></div><div class="actions"><button class="secondary" onclick="retryWrong()">Ulangi soal salah</button><button class="primary" onclick="restart()">Kerjakan dari awal</button></div></section>
+<div class="footer">Latihan Laprak 01 · Bahasa C untuk seluruh contoh kode</div>
+</main>
+<script>
+const questions = [
+{topic:"IDE & Compiler",q:"Apa perbedaan fungsi utama Visual Studio Code dan GCC dalam praktikum pemrograman C?",o:["VS Code menulis/mengelola kode, sedangkan GCC menerjemahkan kode C menjadi program yang dapat dijalankan.","VS Code adalah compiler C, sedangkan GCC adalah tempat menyimpan repository.","Keduanya adalah layanan penyimpanan kode secara daring.","GCC digunakan untuk membuat akun GitHub."],a:0,e:"Visual Studio Code merupakan code editor yang dibantu extension, sedangkan GCC adalah compiler yang memproses source code C. VS Code tidak otomatis menyediakan compiler."},
+{topic:"Git & GitHub",q:"Manakah pernyataan yang paling tepat mengenai Git dan GitHub?",o:["Git adalah bahasa pemrograman, GitHub adalah compiler.","Git mengelola riwayat perubahan proyek; GitHub menyediakan layanan daring untuk menyimpan repository Git.","GitHub hanya digunakan untuk menjalankan program C.","Git dan GitHub memiliki fungsi yang sepenuhnya sama."],a:1,e:"Git adalah sistem version control untuk mencatat perubahan. GitHub adalah layanan daring tempat repository Git dapat disimpan, dibagikan, dan dikerjakan bersama."},
+{topic:"Git & GitHub",q:"Apa yang dimaksud dengan commit pada Git?",o:["Menyalin repository dari internet ke komputer.","Membuat cabang pengembangan baru.","Menyimpan catatan perubahan ke dalam riwayat repository.","Menghapus seluruh riwayat proyek."],a:2,e:"Commit merekam satu kumpulan perubahan dalam repository. Commit message menjelaskan perubahan yang disimpan."},
+{topic:"Git & GitHub",q:"Kamu ingin mengerjakan fitur baru tanpa langsung mengubah jalur utama proyek. Konsep Git yang paling sesuai adalah ...",o:["Remote","Branch","Clone","Compiler"],a:1,e:"Branch menyediakan jalur pengembangan terpisah sehingga fitur atau perbaikan dapat dikerjakan tanpa langsung mengubah bagian utama."},
+{topic:"Git & GitHub",q:"Perintah `git clone` digunakan untuk ...",o:["Menghapus repository GitHub.","Mengirim perubahan lokal ke remote.","Membuat commit baru.","Membuat salinan repository beserta riwayatnya ke komputer lokal."],a:3,e:"Clone menyalin berkas dan riwayat repository ke komputer lokal serta biasanya membuat hubungan remote asal bernama origin."},
+{topic:"Git & GitHub",q:"Manakah contoh commit message yang paling informatif?",o:["`update`","`fix`","`Add fungsi validasi input nilai`","`coba-coba-123`"],a:2,e:"Commit message sebaiknya singkat, jelas, dan menyebutkan perubahan yang dilakukan. Pesan tersebut memudahkan penelusuran riwayat proyek."},
+{topic:"Tipe Data C",q:"Tipe data C yang paling sesuai untuk menyimpan bilangan bulat seperti jumlah praktikan adalah ...",o:["int","float","char","double"],a:0,e:"int digunakan untuk menyimpan bilangan bulat. float dan double digunakan untuk bilangan pecahan, sedangkan char untuk karakter."},
+{topic:"Variabel & Konstanta",q:"Manakah deklarasi konstanta yang benar dalam bahasa C?",code:"#include <stdio.h>\n\nint main(void) {\n    const double PHI = 3.14159;\n    return 0;\n}",o:["`const double PHI = 3.14159;`","`constant PHI = 3.14159;`","`double const = PHI 3.14159;`","`PHI := 3.14159;`"],a:0,e:"Kata kunci const membuat nilai variabel tidak dapat diubah melalui penugasan biasa setelah diinisialisasi. Contoh ini menggunakan tipe double."},
+{topic:"Variabel Lokal & Global",q:"Pada program C, variabel yang dideklarasikan di dalam fungsi `main()` disebut ...",o:["Variabel global","Variabel lokal","Konstanta global","Parameter remote"],a:1,e:"Variabel yang dideklarasikan di dalam suatu fungsi atau blok memiliki ruang lingkup lokal pada fungsi atau blok tersebut."},
+{topic:"Operator Aritmatika",q:"Apa output program C berikut?",code:"#include <stdio.h>\nint main(void) {\n    int a = 17, b = 5;\n    printf(\"%d\", a % b);\n    return 0;\n}",o:["2","3","3.4","12"],a:0,e:"Operator % menghasilkan sisa pembagian bilangan bulat. 17 dibagi 5 menghasilkan sisa 2."},
+{topic:"Operator Relasional",q:"Apa hasil ekspresi `8 >= 8` dalam bahasa C?",o:["0 (false)","1 (true)","8","16"],a:1,e:"Operator >= berarti lebih besar dari atau sama dengan. Karena 8 sama dengan 8, ekspresi bernilai benar. Dalam konteks ekspresi C, benar bernilai 1."},
+{topic:"Operator Logika",q:"Jika `a = 5` dan `b = 10`, apa hasil dari `(a > 3 && b < 20)`?",o:["0","1","5","10"],a:1,e:"Kedua kondisi benar: 5 > 3 dan 10 < 20. Operator && menghasilkan benar jika kedua kondisi benar."},
+{topic:"Fungsi",q:"Perhatikan fungsi C berikut. Apa nilai yang dikembalikan ketika `tambah(4, 6)` dipanggil?",code:"int tambah(int a, int b) {\n    return a + b;\n}",o:["4","6","10","0"],a:2,e:"Parameter a menerima 4 dan b menerima 6. return a + b mengembalikan 10 kepada bagian program yang memanggil fungsi."},
+{topic:"Prosedur / void",q:"Apa arti tipe kembalian `void` pada fungsi C?",o:["Fungsi selalu mengembalikan angka 0.","Fungsi tidak mengembalikan nilai.","Fungsi hanya boleh menerima satu parameter.","Fungsi tidak boleh berisi printf."],a:1,e:"Dalam C, prosedur dapat diwujudkan sebagai fungsi bertipe void. Fungsi tersebut menjalankan tindakan tanpa mengembalikan nilai."},
+{topic:"Passing by Value",q:"Apa output program berikut?",code:"#include <stdio.h>\nvoid ubahNilai(int x) {\n    x = 100;\n}\nint main(void) {\n    int angka = 10;\n    ubahNilai(angka);\n    printf(\"%d\", angka);\n    return 0;\n}",o:["100","10","0","Program tidak dapat dikompilasi"],a:1,e:"Pada passing by value, parameter x menerima salinan nilai angka. Perubahan x di dalam fungsi tidak mengubah variabel angka milik main, sehingga output tetap 10."},
+{topic:"Pointer",q:"Apa output program C berikut?",code:"#include <stdio.h>\nvoid ubahNilai(int *x) {\n    *x = 100;\n}\nint main(void) {\n    int angka = 10;\n    ubahNilai(&angka);\n    printf(\"%d\", angka);\n    return 0;\n}",o:["10","100","Alamat memori angka","0"],a:1,e:"&angka mengirim alamat variabel angka. Parameter int *x menerima alamat tersebut, sedangkan *x mengakses nilai pada alamat itu. Karena itu nilai asli angka berubah menjadi 100. C menggunakan pointer untuk mencapai efek yang sering disebut passing by reference."},
+{topic:"Modular Programming",q:"Apa manfaat utama modular programming?",o:["Membuat semua kode wajib berada dalam satu file.","Menghilangkan kebutuhan compiler.","Membagi program menjadi bagian-bagian sesuai tugas agar lebih terstruktur, mudah diuji, dan digunakan kembali.","Mengubah bahasa C menjadi C++."],a:2,e:"Modular programming membagi program ke modul berdasarkan tanggung jawab. Hal ini membantu keterbacaan, pemeliharaan, pengujian, kerja kelompok, dan penggunaan ulang kode."},
+{topic:"Header & Source",q:"Dalam proyek C modular, pasangan tugas file yang tepat adalah ...",o:["`.h` untuk deklarasi fungsi, `.c` untuk implementasi fungsi.","`.h` untuk menjalankan program, `.c` untuk menyimpan gambar.","`.h` untuk repository, `.c` untuk commit.","Keduanya hanya boleh berisi fungsi main."],a:0,e:"Header file umumnya berisi deklarasi/prototipe fungsi dan source file .c berisi definisi atau implementasinya. File .c yang membutuhkan deklarasi dapat menyertakan header dengan #include."},
+{topic:"Konversi Suhu",q:"Jika suhu Celsius adalah 100, berapakah hasil konversi ke Fahrenheit menggunakan rumus F = (C × 9/5) + 32?",o:["100°F","180°F","212°F","273.15°F"],a:2,e:"F = (100 × 9/5) + 32 = 180 + 32 = 212°F. Dalam C, gunakan 9.0/5.0 atau operasi floating-point agar pembagian tidak menjadi pembagian bilangan bulat."},
+{topic:"Statistik Akademik",q:"Nilai tugas = 80, UTS = 70, dan UAS = 90. Dengan rumus nilai akhir = (tugas × 0,20) + (UTS × 0,35) + (UAS × 0,45), berapa nilai akhirnya?",o:["78,5","80,5","81,5","83,5"],a:2,e:"Perhitungannya: (80 × 0,20) + (70 × 0,35) + (90 × 0,45) = 16 + 24,5 + 40,5 = 81,0. Jadi jawaban yang tepat seharusnya 81,0."}
+];
+// Correct final item answer is 81.0; adjust option and key explicitly.
+questions[19].o=["78,5","80,0","81,0","83,5"]; questions[19].a=2;
+let order=[...questions.keys()], answers={}, firstAnswers={}, index=0, mode="all", retryOrder=[];
+const $=id=>document.getElementById(id);
+function show(id){["intro","quiz","result","review"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function startQuiz(){mode="all";order=[...questions.keys()];answers={};firstAnswers={};index=0;show("quiz");render()}
+function render(){
+ const q=questions[order[index]], chosen=answers[order[index]];
+ $("counter").textContent=`Soal ${index+1} dari ${order.length}`;
+ $("topic").textContent=q.topic;
+ $("progress").style.width=((index+1)/order.length*100)+"%";
+ $("qtext").textContent=q.q;
+ $("qcode").textContent=q.code||"";$("qcode").classList.toggle("hide",!q.code);
+ $("options").innerHTML="";
+ q.o.forEach((opt,i)=>{const b=document.createElement("button");b.className="option"+(chosen===i?" selected":"");b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span>${escapeHtml(opt)}</span>`;b.onclick=()=>{answers[order[index]]=i;render()};$("options").appendChild(b)});
+ $("prev").disabled=index===0;
+ $("next").disabled=chosen===undefined;
+ $("next").textContent=index===order.length-1?"Selesaikan latihan ✓":"Berikutnya →";
+}
+function escapeHtml(s){return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
+function move(d){if(d===-1){index--;render();return}if(index<order.length-1){index++;render()}else finish()}
+function finish(){
+ if(mode==="all") firstAnswers={...answers};
+ const correct=order.filter(i=>answers[i]===questions[i].a).length;
+ const wrong=order.length-correct, score=Math.round(correct/order.length*100);
+ $("score").textContent=score+"/100";$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("totalCount").textContent=order.length;
+ $("resultTitle").textContent=score===100?"Sempurna!":"Latihan selesai!";
+ $("message").textContent=score>=80?"Bagus! Tetap baca pembahasan untuk menguatkan pemahaman.":score>=60?"Awal yang baik. Pelajari pembahasan dan ulangi soal yang masih keliru.":"Jangan menyerah. Gunakan pembahasan sebagai bahan belajar, lalu coba lagi.";
+ retryOrder=order.filter(i=>answers[i]!==questions[i].a);
+ $("retryBtn").disabled=retryOrder.length===0;
+ $("retryBtn").textContent=retryOrder.length?`Ulangi ${retryOrder.length} soal yang salah`:"Tidak ada soal yang salah";
+ show("result");
+}
+function showReview(){
+ $("reviewList").innerHTML="";
+ questions.forEach((q,i)=>{
+ const reviewAnswers=Object.keys(firstAnswers).length?firstAnswers:answers;
+ const ok=reviewAnswers[i]===q.a;
+ const div=document.createElement("div");div.className="review";
+ div.innerHTML=`<div class="top"><b>Soal ${i+1} · ${q.topic}</b><span class="tag ${ok?"good":"bad"}">${ok?"Benar":"Salah"}</span></div><div><b>${escapeHtml(q.q)}</b></div>${q.code?`<pre class="code">${escapeHtml(q.code)}</pre>`:""}<p class="small">Jawaban kamu: <b>${reviewAnswers[i]===undefined?"Belum dijawab": "ABCD"[reviewAnswers[i]]+". "+escapeHtml(q.o[reviewAnswers[i]])}</b></p><p class="small">Jawaban benar: <b>${"ABCD"[q.a]}. ${escapeHtml(q.o[q.a])}</b></p><div class="explain"><b>Pembahasan</b><br>${escapeHtml(q.e)}</div>`;
+ $("reviewList").appendChild(div);
+ });show("review");
+}
+function retryWrong(){
+ if(!retryOrder.length)return;
+ mode="retry";order=[...retryOrder];answers={};index=0;show("quiz");render();
+}
+function restart(){startQuiz()}
+</script></body></html>
